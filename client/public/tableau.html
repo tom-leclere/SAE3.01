@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr" class="text-[112.5%]">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tableau · OneBoard</title>
+    <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/tailwind-config.js"></script>
+  </head>
+  <body class="flex h-screen flex-col overflow-hidden bg-stone-100 font-sans text-[0.9375rem] text-stone-900">
+    <header class="flex h-12 shrink-0 items-center justify-between gap-3 bg-teal-900 px-4 text-white">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="/menu.html" class="flex shrink-0 items-center no-underline" aria-label="OneBoard, mes tableaux"><img src="/img/logo-blanc.svg" alt="" class="h-7 w-auto"></a>
+        <h1 id="titre" class="truncate text-base font-bold"></h1>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <span id="mon-role" class="hidden whitespace-nowrap rounded-full bg-teal-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-teal-800 sm:inline-block"></span>
+        <button type="button" id="bouton-parametres"
+                class="inline-flex cursor-pointer items-center justify-center rounded-md border border-stone-300 bg-white px-3 py-2 text-[0.8125rem] font-semibold text-stone-900 hover:enabled:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50">
+          Membres et paramètres
+        </button>
+        <button type="button" id="deconnexion"
+                class="inline-flex cursor-pointer items-center justify-center rounded-md border border-stone-300 bg-white px-3 py-2 text-[0.8125rem] font-semibold text-stone-900 hover:enabled:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50">
+          Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <div id="chargement" class="p-6 text-white">Chargement du tableau…</div>
+
+    <section id="erreur-page" class="m-6 rounded-xl border border-stone-200 bg-white p-6" hidden>
+      <p id="erreur-page-texte" role="alert" class="mb-4 rounded-md bg-red-50 px-3 py-2 text-[0.8125rem] text-red-800"></p>
+      <a href="/menu.html" class="font-semibold text-teal-700 hover:underline">Retour à mes tableaux</a>
+    </section>
+
+    <main id="contenu" class="flex min-h-0 flex-1 flex-col bg-teal-700 [&[hidden]]:hidden" hidden>
+      <p id="message-tableau" role="alert" class="mx-4 mt-4 rounded-md bg-red-50 px-3 py-2 text-[0.8125rem] text-red-800" hidden></p>
+
+      <div id="plateau" class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto overflow-y-hidden p-4">
+        <div id="zone-colonnes" class="flex h-full min-h-0 items-start gap-3"></div>
+
+        <div id="ajout-liste" class="w-64 shrink-0 rounded-xl bg-white/20 p-2" hidden>
+          <button type="button" id="ouvrir-ajout-liste"
+                  class="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-white hover:bg-white/15">
+            + Ajouter une autre liste
+          </button>
+          <form id="formulaire-colonne" class="flex flex-col gap-2 p-1 [&[hidden]]:hidden" hidden>
+            <input id="nom-colonne" name="nom" type="text" maxlength="50" required placeholder="Nom de la liste"
+                   class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20">
+            <div class="flex items-center gap-2">
+              <button type="submit"
+                      class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-teal-700 px-3 py-2 text-[0.8125rem] font-semibold text-white hover:enabled:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
+                Ajouter la liste
+              </button>
+              <button type="button" id="annuler-ajout-liste"
+                      class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent px-3 py-2 text-[0.8125rem] font-semibold text-white hover:bg-white/15">
+                Annuler
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <dialog id="dialogue-carte" class="w-full max-w-md rounded-xl border border-stone-200 bg-white p-0 shadow-2xl backdrop:bg-stone-900/50">
+      <form id="formulaire-carte" class="flex flex-col gap-4 p-6">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Détails de la carte</h2>
+          <button type="button" id="fermer-carte"
+                  class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-semibold leading-none text-teal-700 hover:bg-teal-700/10">×</button>
+        </div>
+
+        <div>
+          <label for="carte-titre" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Titre</label>
+          <input id="carte-titre" type="text" maxlength="100" required
+                 class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20">
+        </div>
+
+        <div>
+          <label for="carte-description" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Description</label>
+          <textarea id="carte-description" maxlength="100" rows="3"
+                    class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20"></textarea>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="carte-echeance" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Date limite</label>
+            <input id="carte-echeance" type="date"
+                   class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20">
+          </div>
+
+          <div>
+            <label for="carte-colonne" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Liste</label>
+            <select id="carte-colonne"
+                    class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20"></select>
+          </div>
+        </div>
+
+        <p id="message-carte" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-[0.8125rem] text-red-800" hidden></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+          <button type="button" id="bouton-supprimer-carte"
+                  class="inline-flex cursor-pointer items-center justify-center rounded-md border border-red-200 bg-white px-3 py-2 text-[0.8125rem] font-semibold text-red-700 hover:enabled:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 [&[hidden]]:hidden">
+            Supprimer la carte
+          </button>
+          <button type="submit" id="bouton-enregistrer-carte"
+                  class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-teal-700 px-3 py-2 text-[0.8125rem] font-semibold text-white hover:enabled:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 [&[hidden]]:hidden">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogue-parametres" class="w-full max-w-2xl rounded-xl border border-stone-200 bg-white p-0 shadow-2xl backdrop:bg-stone-900/50">
+      <div class="flex flex-col gap-6 p-6">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Membres et paramètres</h2>
+          <button type="button" id="fermer-parametres"
+                  class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-semibold leading-none text-teal-700 hover:bg-teal-700/10">×</button>
+        </div>
+
+        <section class="grid gap-2">
+          <h3 class="font-bold">Membres</h3>
+          <p id="message-membres" role="alert" hidden></p>
+          <p id="chargement-membres" class="text-stone-500">Chargement des membres…</p>
+          <ul id="liste-membres" class="divide-y divide-stone-200" hidden></ul>
+          <p id="aucun-membre" class="text-stone-500" hidden>Aucun membre pour l'instant.</p>
+        </section>
+
+        <section id="section-invitation" class="grid gap-4 [&[hidden]]:hidden" hidden>
+          <h3 class="font-bold">Inviter un membre</h3>
+          <form id="formulaire-invitation" class="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end" novalidate>
+            <div>
+              <label for="email-invite" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Adresse e-mail du membre</label>
+              <input id="email-invite" name="email" type="email" maxlength="100" required
+                     class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20">
+            </div>
+            <div>
+              <label for="role-invite" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Rôle</label>
+              <select id="role-invite" name="role"
+                      class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20">
+                <option value="LECTEUR">Lecteur</option>
+                <option value="EDITEUR">Éditeur</option>
+              </select>
+            </div>
+            <p id="message-invitation" class="sm:col-span-2" hidden></p>
+            <div class="sm:col-span-2">
+              <button type="submit"
+                      class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-teal-700 px-3 py-2 text-[0.8125rem] font-semibold text-white hover:enabled:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
+                Inviter
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <div id="actions-createur" class="border-t border-stone-200 pt-4 [&[hidden]]:hidden" hidden>
+          <p id="message-suppression" role="alert" class="mb-3" hidden></p>
+          <button type="button" id="bouton-supprimer"
+                  class="inline-flex cursor-pointer items-center justify-center rounded-md border border-red-200 bg-white px-3 py-2 text-[0.8125rem] font-semibold text-red-700 hover:enabled:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+            Supprimer le tableau
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/tableau-commun.js"></script>
+    <script src="/js/tableau-colonnes.js"></script>
+    <script src="/js/tableau-cartes.js"></script>
+    <script src="/js/tableau-membres.js"></script>
+    <script src="/js/tableau-parametres.js"></script>
+    <script src="/js/tableau.js"></script>
+  </body>
+</html>

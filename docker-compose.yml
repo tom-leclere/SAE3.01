@@ -1,0 +1,40 @@
+services:
+  bdd:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: sae
+      MYSQL_USER: sae
+      MYSQL_PASSWORD: sae_local
+      MYSQL_ROOT_PASSWORD: root_local
+    volumes:
+      - bdd-donnees:/var/lib/mysql
+      - ./serveur/sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  site:
+    build: .
+    image: sae-site
+    depends_on:
+      bdd:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    env_file:
+      - serveur/.env
+    environment:
+      NODE_ENV: development
+      DB_HOST: bdd
+      DB_PORT: 3306
+      DB_USER: sae
+      DB_PASSWORD: sae_local
+      DB_NAME: sae
+    init: true
+    restart: unless-stopped
+
+volumes:
+  bdd-donnees:

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr" class="text-[112.5%]">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes tableaux · OneBoard</title>
+    <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/tailwind-config.js"></script>
+  </head>
+  <body class="bg-stone-100 font-sans text-[0.9375rem] text-stone-900">
+    <header class="flex h-12 shrink-0 items-center justify-between gap-3 bg-teal-900 px-4 text-white">
+      <div class="flex min-w-0 items-center gap-3">
+        <a href="/menu.html" class="flex shrink-0 items-center no-underline" aria-label="OneBoard, mes tableaux"><img src="/img/logo-blanc.svg" alt="" class="h-7 w-auto"></a>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <button type="button" id="deconnexion"
+                class="inline-flex cursor-pointer items-center justify-center rounded-md border border-stone-300 bg-white px-3 py-2 text-[0.8125rem] font-semibold text-stone-900 hover:enabled:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50">
+          Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <main class="mx-auto grid max-w-5xl gap-6 px-4 py-6">
+      <section class="rounded-xl border border-stone-200 bg-white p-5">
+        <h2 class="mb-4 text-lg font-bold">Créer un tableau</h2>
+        <form id="formulaire-creation" class="grid gap-4" novalidate>
+          <div>
+            <label for="nom-tableau" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">Nom du tableau</label>
+            <input id="nom-tableau" name="nom" type="text" maxlength="50" required
+                   class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20">
+          </div>
+
+          <div>
+            <label for="description-tableau" class="mb-1 block text-[0.8125rem] font-semibold text-stone-700">
+              Description <span class="font-normal text-stone-500">(facultative)</span>
+            </label>
+            <textarea id="description-tableau" name="description" maxlength="300" rows="3"
+                      class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-teal-700 focus:outline-none focus:ring-[3px] focus:ring-teal-700/20"></textarea>
+          </div>
+
+          <p id="message-creation" role="alert" hidden></p>
+
+          <div>
+            <button type="submit"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-md border border-transparent bg-teal-700 px-3 py-2 text-[0.8125rem] font-semibold text-white hover:enabled:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
+              Créer le tableau
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-lg font-bold">Mes tableaux</h2>
+        <p id="message-liste" role="alert" hidden></p>
+        <p id="chargement" class="text-stone-500">Chargement des tableaux…</p>
+        <ul id="liste-tableaux" class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 [&[hidden]]:hidden" hidden></ul>
+        <p id="aucun-tableau" class="text-stone-500" hidden>Vous n'avez encore aucun tableau.</p>
+      </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+  </body>
+</html>

@@ -1,0 +1,147 @@
+@startuml
+
+enum Role {
+  UTILISATEUR
+  ADMINISTRATEUR
+}
+
+class Utilisateur {
+  - idUtilisateur : number
+  - nom : string
+  - prenom : string
+  - email : string
+  - motDePasse : string
+  - role : Role
+  +Utilisateur(id_utilisateur:number, nom:string, prenom:string,email:string, motDePasse:string, role:Role)
+  + getIdUtilisateur():number
+  + getNom():string
+  + setNom(nom:string):void
+  + getPrenom():string
+  + setPrenom(prenom:string):void
+  + getEmail():string
+  + setEmail(email:string):void
+  + getMotDePasse():string
+  + setMotDePasse(motDePasse:string):void
+  + getRole(): Role
+  + setRole(role : Role):void
+  + inscrire(): boolean
+  + connecter(email:string,motDePasse:string): boolean
+  + modifierProfil(nom:string,prenom:string,email:string): boolean
+}
+
+class Tableau {
+  - idTableau : number
+  - nom : string
+  - description : string
+  - dateCreation : Date
+  + Tableau(idTableau:number,nom:string,description:string, dateCreation: Date)
+  + getIdTableau():number
+  + getNom():string
+  + setNom(nom:string):void
+  + getDescription():string
+  + setDescription(description:string):void
+  + getDateCreation():Date
+  + creer():boolean
+  + modifier(nom:string,description:string):boolean
+  + supprimer():boolean
+  + inviterMembre(utilisateur:Utilisateur):boolean
+}
+
+class Participation {
+  - dateAdhesion : Date
+  - utilisateur : Utilisateur
+  - tableau : Tableau
+  +Participation(utilisateur:Utilisateur, tableau : Tableau, dateAdhesion: Date)
+  + getDateAdhesion():Date
+  + setDateAdhesion(dateAdhesion: Date):void
+  + getUtilisateur():Utilisateur
+  + setUtilisateur(utilisateur: Utilisateur):void*
+  + getTableau() : Tableau
+  + setTableau(tableau : Tableau):void
+}
+
+class Colonne {
+  - idColonne : number
+  - nom : string
+  - position : number
+  +Colonne(idColonne:number, nom:string, position:number)
+  + getIdColonne():number
+  + getNom():string
+  + setNom(nom:string):void
+  + getPosition():number
+  + setPosition(position:number)
+  + creer():boolean
+  + modifier(nom:string,position:number):boolean
+  + supprimer():boolean
+  + deplacerCarte(carte:Carte, nouvellePosition:number):boolean
+}
+
+class Carte {
+  - idCarte : number
+  - titre : string
+  - description : string
+  - dateCreation : Date
+  - echeance : Date
+  - position : number
+  + getIdCarte():number
+  + getTitre():string
+  + setTitre(titre:string):void
+  + getDescription():string
+  + setDescription(description:string):void
+  + getDateCreation():Date
+  + getEcheance : Date
+  + setEcheance(echeance:Date):void
+  + getPosition():number
+  + setPosition(position:number):void
+  + creer():boolean
+  + modifier(titre:string,description:string,echeance:Date,position:number):boolean
+  + supprimer():boolean
+  + assignerMembre(utilisateur: Utilisateur):boolean
+  + ajouterEtiquette(etiquette : Etiquette):boolean
+  + deplacer(colonne: Colonne, nouvellePosition:number):boolean
+}
+
+class Commentaire {
+  - idCommentaire : number
+  - contenu : string
+  - dateCreation : Date
+  - auteur : Utilisateur
+  - carte : Carte
+  + Commetaire(idCommentaire:number,contenu:string,dateCreation:Date,auteur:Utilisateur, carte : Carte)
+  + getIdCommentaire():number
+  + getContenu():string
+  + setContenu(contenu:string):void
+  + getDateCreation():Date
+  + getAuteur():Utilisateur
+  + getCarte():Carte
+  + ajouter():boolean
+  + modifier(contenu:string):boolean
+  + supprimer():boolean
+}
+
+class Etiquette {
+  - idEtiquette : number
+  - nom : string
+  - couleur : string
+  + Etiquette(idEtiquette:number, nom:string, couleur:string)
+  + getIdEtiquette():number
+  + getNom():string
+  + setNom(nom:string):void
+  + getCouleur():string
+  + setCouleur(couleur:string):void
+  + creer():boolean
+  + modifier(nom:string,couleur:string):boolean
+  + supprimer():boolean
+}
+
+Utilisateur "1" -- "0..*" Tableau : crée
+Utilisateur "1" -- "0..*" Participation
+Tableau "1" -- "0..*" Participation
+Tableau "1" *-- "1..*" Colonne
+Colonne "1" *-- "0..*" Carte
+Utilisateur "0..1" -- "0..*" Carte : responsable
+Carte "1" *-- "0..*" Commentaire
+Utilisateur "1" -- "0..*" Commentaire : écrit
+Carte "0..*" -- "0..*" Etiquette : porte
+
+@enduml
