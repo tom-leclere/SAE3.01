@@ -1,4 +1,4 @@
-# Tableau collaboratif
+# Tableau collaboratif - Sujet 13 - Groupe 15
 
 Application de gestion de tâches sous forme de tableaux, avec des colonnes et des cartes, réalisée dans le cadre de la SAÉ 3.01.
 

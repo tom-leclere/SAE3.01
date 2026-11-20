@@ -1,0 +1,23 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const promise_1 = __importDefault(require("mysql2/promise"));
+const variablesRequises = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
+const variablesManquantes = variablesRequises.filter((nom) => !process.env[nom]);
+if (variablesManquantes.length > 0) {
+    throw new Error(`Configuration MySQL manquante dans le .env : ${variablesManquantes.join(", ")}`);
+}
+const connexion = promise_1.default.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    connectTimeout: 10000,
+});
+exports.default = connexion;
