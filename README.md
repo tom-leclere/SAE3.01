@@ -2,7 +2,7 @@
 
 Application de gestion de tâches sous forme de tableaux, avec des colonnes et des cartes, réalisée dans le cadre de la SAÉ 3.01.
 
-Ce dépôt Git a été recréé : le projet était d'abord codé sur CodePen, car Vincent n'a pas d'ordinateur et c'était plus simple pour lui. Nous avons ensuite tout migré vers GitHub pour pouvoir rendre le projet. L'historique des commits ne commence donc qu'à cette migration.
+Ce dépôt Git a été recréé. Nous avons ensuite tout migré vers GitHub pour pouvoir rendre le projet. L'historique des commits ne commence donc qu'à cette migration.
 
 ## Organisation du projet
 
