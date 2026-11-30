@@ -19,6 +19,36 @@ SYSTEME="$(uname -s)"
 DK=""
 OPTION_UTILISATEUR=""
 
+installer_docker_linux() {
+  if [[ "$SYSTEME" != "Linux" ]] || ! command -v apt-get >/dev/null 2>&1; then
+    echo "Erreur : aucun moteur de conteneurs détecté. Sur Linux Debian/Ubuntu, relance avec les droits administrateur pour installer Docker automatiquement." >&2
+    echo "Sur macOS ou Windows, installe Docker Desktop puis relance ce script." >&2
+    exit 1
+  fi
+
+  local prefixe_sudo=()
+  if [[ $EUID -ne 0 ]]; then
+    if ! command -v sudo >/dev/null 2>&1; then
+      echo "Erreur : Docker doit être installé avec les droits administrateur (sudo)." >&2
+      exit 1
+    fi
+    prefixe_sudo=(sudo)
+  fi
+
+  echo "Aucun moteur de conteneurs détecté. Installation de Docker..."
+  "${prefixe_sudo[@]}" apt-get update
+  "${prefixe_sudo[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io
+
+  if command -v systemctl >/dev/null 2>&1; then
+    "${prefixe_sudo[@]}" systemctl enable --now docker
+  elif command -v service >/dev/null 2>&1; then
+    "${prefixe_sudo[@]}" service docker start
+  else
+    echo "Erreur : Docker est installé, mais aucun gestionnaire de services n'est disponible pour le démarrer." >&2
+    exit 1
+  fi
+}
+
 # Détecte le moteur de conteneurs disponible (Docker CLI, Docker Desktop ou Podman)
 choisir_moteur() {
   if command -v docker >/dev/null 2>&1; then
@@ -96,6 +126,10 @@ attendre_moteur() {
   done
   return 1
 }
+
+if ! command -v docker >/dev/null 2>&1 && ! command -v podman >/dev/null 2>&1; then
+  installer_docker_linux
+fi
 
 choisir_moteur
 verifier_droits
@@ -183,10 +217,6 @@ GRANT ALL PRIVILEGES ON $BDD_NOM.* TO '$BDD_UTILISATEUR'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
 $DK exec -i "$NOM_BDD" mariadb -u"$BDD_UTILISATEUR" -p"$BDD_MOT_DE_PASSE" "$BDD_NOM" < serveur/sql/schema.sql
-
-IMAGE_BASE="$(grep -m1 '^FROM' Dockerfile | cut -d' ' -f2)"
-# Tire l'image de base si possible ; sinon on utilise celle déjà présente (mode hors ligne)
-$DK pull "$IMAGE_BASE" >/dev/null 2>&1 || true
 
 echo "Construction de l'image $NOM_IMAGE..."
 $DK build -t "$NOM_IMAGE" .

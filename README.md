@@ -29,19 +29,21 @@ SAE/
         └── serveur.ts      # Démarrage d'Express
 ```
 
-Le client utilise Tailwind CSS, chargé depuis un CDN dans chaque page HTML. Tout le style passe par les classes Tailwind.
+Le client utilise Tailwind CSS, compilé pendant le build et servi localement par Express depuis `/css/tailwind.css`. Cela évite de dépendre du CDN Tailwind pour afficher les pages.
 
-Le serveur et le client sont écrits en TypeScript. `tsc` les compile en JavaScript : le serveur dans `serveur/dist/` et le client dans `client/public/js/`. Ces fichiers compilés ne sont pas versionnés. Seul `client/public/js/tailwind-config.js` reste en JavaScript : c'est la configuration lue directement par le script Tailwind du navigateur.
+Le serveur et le client sont écrits en TypeScript. `tsc` les compile en JavaScript : le serveur dans `serveur/dist/` et le client dans `client/public/js/`. Le build génère aussi `client/public/css/tailwind.css` à partir de `serveur/tailwind.css`, en détectant les classes utilisées dans le client.
 
 Le sujet impose un serveur Node.js/Express exposant une API REST en JSON, et un client web HTML/Tailwind CSS/JS. L'architecture respecte cette contrainte : le client ne parle au serveur que par l'API (`/api/...`).
 
 ## Lancer le projet
 
-Docker doit être installé. Depuis le dossier du projet :
+Depuis un dossier cloné du projet, lance :
 
 ```bash
 ./lancer-site.sh
 ```
+
+Sur Debian/Ubuntu, si Docker n'est pas déjà installé, le script l'installe et le démarre automatiquement. Il faut donc des droits administrateur (`root` ou `sudo`) et une connexion Internet au premier lancement pour installer Docker, télécharger les images et installer les dépendances dans l'image. Node.js, npm, MySQL/MariaDB et Tailwind n'ont pas besoin d'être installés sur la machine hôte. Sur macOS ou Windows, Docker Desktop doit être installé et démarré.
 
 Le site est ensuite disponible à l'adresse affichée par le script (`http://localhost:3000/` par défaut).
 
@@ -87,7 +89,7 @@ Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de
 
 ## Limites et suites possibles
 
-- Les pages chargent Tailwind CSS depuis `cdn.tailwindcss.com` : un poste sans accès à Internet affiche les pages sans style. Sur le réseau isolé de TP, il faudra héberger ce fichier sur le serveur (à décider avec le groupe, car cela change la façon de charger le style).
+- La police Inter est chargée depuis Google Fonts ; sans accès à Internet, le navigateur utilise les polices de remplacement définies par Tailwind.
 - Les sessions sont stockées en mémoire : elles sont perdues au redémarrage du serveur.
 - Les identifiants de la base dans `docker-compose.yml` et `lancer-site.sh` sont des valeurs de développement. Elles ne doivent pas servir telles quelles pour un déploiement réel.
 - La gestion de la concurrence (deux personnes qui modifient la même carte en même temps) n'est pas encore faite, alors que le sujet y accorde une attention particulière.

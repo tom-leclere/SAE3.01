@@ -4,7 +4,7 @@
   "description": "API du tableau collaboratif",
   "main": "dist/serveur.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p ../client/tsconfig.json",
+    "build": "tsc -p tsconfig.json && tsc -p ../client/tsconfig.json && tailwindcss -i tailwind.css -o ../client/public/css/tailwind.css --minify",
     "start": "node dist/serveur.js"
   },
   "license": "ISC",
