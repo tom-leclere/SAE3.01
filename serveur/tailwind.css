@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@source "../client/public";
+@source "../client/src";
+
+@theme {
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}

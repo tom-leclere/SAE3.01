@@ -9,6 +9,7 @@ COPY serveur/package.json serveur/package-lock.json ./serveur/
 RUN cd serveur && npm ci --include=dev && npm cache clean --force
 
 COPY serveur/tsconfig.json ./serveur/
+COPY serveur/tailwind.css ./serveur/
 COPY serveur/src ./serveur/src
 COPY client/tsconfig.json ./client/
 COPY client/src ./client/src
