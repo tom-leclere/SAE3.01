@@ -14,40 +14,100 @@ PORT="${PORT:-3000}"
 BDD_NOM=sae
 BDD_UTILISATEUR=sae
 BDD_MOT_DE_PASSE=sae_local
+SYSTEME="$(uname -s)"
 
 DK=""
 OPTION_UTILISATEUR=""
 
-if command -v docker >/dev/null 2>&1; then
-  VERSION_DOCKER="$(docker --version 2>&1 || true)"
-  if [[ "$VERSION_DOCKER" == *podman* ]]; then
+# Détecte le moteur de conteneurs disponible (Docker CLI, Docker Desktop ou Podman)
+choisir_moteur() {
+  if command -v docker >/dev/null 2>&1; then
+    VERSION_DOCKER="$(docker --version 2>&1 || true)"
+    if [[ "$VERSION_DOCKER" == *podman* ]]; then
+      DK="podman --storage-opt ignore_chown_errors=true"
+      OPTION_UTILISATEUR="--user 0"
+    else
+      DK="docker"
+    fi
+  elif command -v podman >/dev/null 2>&1; then
     DK="podman --storage-opt ignore_chown_errors=true"
     OPTION_UTILISATEUR="--user 0"
   else
-    DK="docker"
+    echo "Erreur : Docker (ou Podman) n'est pas installé." >&2
+    echo "  - macOS / Windows : installe Docker Desktop (https://www.docker.com/products/docker-desktop/)" >&2
+    echo "  - Linux : installe docker-ce (ou docker.io, ou podman)" >&2
+    exit 1
   fi
-elif command -v podman >/dev/null 2>&1; then
-  DK="podman --storage-opt ignore_chown_errors=true"
-  OPTION_UTILISATEUR="--user 0"
-else
-  echo "Erreur : Docker n'est pas installé." >&2
-  exit 1
-fi
+}
 
-if ! $DK info >/dev/null 2>&1 && [[ "$(uname)" == "Darwin" ]] && [[ -d /Applications/Docker.app ]]; then
-  echo "Démarrage de Docker Desktop..."
-  open -a Docker
+# Sur Linux, si l'utilisateur n'est pas dans le groupe docker, on passe par sudo
+verifier_droits() {
+  if [[ "$DK" == "docker" && "$SYSTEME" == "Linux" ]]; then
+    local sortie
+    sortie="$(docker info 2>&1 || true)"
+    if [[ "$sortie" == *"ermission denied"* ]] && command -v sudo >/dev/null 2>&1; then
+      echo "Docker demande les droits administrateur : utilisation de sudo."
+      DK="sudo docker"
+    fi
+  fi
+}
+
+docker_repond() {
+  $DK info >/dev/null 2>&1
+}
+
+# Tente de démarrer le moteur selon le système
+demarrer_moteur() {
+  case "$SYSTEME" in
+    Darwin)
+      if [[ "$DK" == podman* ]]; then
+        podman machine start >/dev/null 2>&1 || true
+      elif [[ -d /Applications/Docker.app ]]; then
+        echo "Démarrage de Docker Desktop..."
+        open -a Docker
+      fi
+      ;;
+    Linux)
+      if command -v systemctl >/dev/null 2>&1; then
+        echo "Démarrage du service Docker..."
+        if [[ $EUID -eq 0 ]]; then
+          systemctl start docker >/dev/null 2>&1 || true
+        elif command -v sudo >/dev/null 2>&1; then
+          sudo systemctl start docker >/dev/null 2>&1 || true
+        fi
+      fi
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      EXE_DOCKER="/c/Program Files/Docker/Docker/Docker Desktop.exe"
+      if [[ -f "$EXE_DOCKER" ]]; then
+        echo "Démarrage de Docker Desktop..."
+        "$EXE_DOCKER" >/dev/null 2>&1 &
+      fi
+      ;;
+  esac
+}
+
+attendre_moteur() {
   for _ in $(seq 1 90); do
-    if $DK info >/dev/null 2>&1; then
-      break
+    if docker_repond; then
+      return 0
     fi
     sleep 2
   done
-fi
+  return 1
+}
 
-if ! $DK info >/dev/null 2>&1; then
-  echo "Erreur : Docker ne répond pas. Vérifie qu'il est démarré et que tu as le droit de l'utiliser." >&2
-  exit 1
+choisir_moteur
+verifier_droits
+
+if ! docker_repond; then
+  demarrer_moteur
+  echo "Attente du démarrage de Docker..."
+  if ! attendre_moteur; then
+    echo "Erreur : Docker ne répond toujours pas après 3 minutes." >&2
+    echo "Lance Docker Desktop (ou le service docker) à la main, puis relance la commande." >&2
+    exit 1
+  fi
 fi
 
 FICHIER_ENV=serveur/.env
@@ -125,7 +185,8 @@ SQL
 $DK exec -i "$NOM_BDD" mariadb -u"$BDD_UTILISATEUR" -p"$BDD_MOT_DE_PASSE" "$BDD_NOM" < serveur/sql/schema.sql
 
 IMAGE_BASE="$(grep -m1 '^FROM' Dockerfile | cut -d' ' -f2)"
-$DK pull "$IMAGE_BASE" >/dev/null
+# Tire l'image de base si possible ; sinon on utilise celle déjà présente (mode hors ligne)
+$DK pull "$IMAGE_BASE" >/dev/null 2>&1 || true
 
 echo "Construction de l'image $NOM_IMAGE..."
 $DK build -t "$NOM_IMAGE" .
