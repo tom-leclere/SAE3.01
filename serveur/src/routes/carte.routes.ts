@@ -9,5 +9,6 @@ router.use(verifierConnexionApi);
 router.put("/:id", carteControleur.modifier);
 router.put("/:id/deplacement", carteControleur.deplacer);
 router.delete("/:id", carteControleur.supprimer);
+router.put("/:id/etat", carteControleur.modifierEtat );
 
 export default router;

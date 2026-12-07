@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS CARTE (
   position_ INT NOT NULL,
   id_utilisateur INT,
   id_colonne INT NOT NULL,
+  fait INT(1) NOT NULL DEFAULT 0,
   CONSTRAINT fk_carte_utilisateur
     FOREIGN KEY (id_utilisateur) REFERENCES UTILISATEUR (id_utilisateur),
   CONSTRAINT fk_carte_colonne

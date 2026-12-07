@@ -8,6 +8,7 @@ interface LigneCarte extends RowDataPacket {
   echeance: string | null;
   position_: number;
   id_colonne: number;
+  fait : number; 
 }
 
 interface LigneCarteComplete extends LigneCarte {
@@ -21,15 +22,18 @@ interface LignePosition extends RowDataPacket {
 export async function listerParTableau(idTableau: number) {
   const [resultat] = await db.query<LigneCarte[]>(
     `SELECT c.id_carte, c.titre, c.description, DATE_FORMAT(c.echeance, '%Y-%m-%d') AS echeance,
-            c.position_, c.id_colonne
+            c.position_, c.id_colonne, c.fait 
      FROM \`CARTE\` c
      JOIN \`COLONNE\` col ON col.id_colonne = c.id_colonne
      WHERE col.id_tableau = ?
-     ORDER BY c.position_, c.id_carte`,
+     ORDER BY c.fait, c.position_, c.id_carte`,
     [idTableau]
   );
 
-  return resultat;
+return resultat.map((carte : LigneCarte) => ({
+  ...carte,
+  fait: carte.fait === 1
+}));
 }
 
 export async function trouverParId(idCarte: number) {
@@ -79,4 +83,10 @@ export async function placerCarte({ idCarte, idColonne, position }: { idCarte: n
 
 export async function supprimerCarte(idCarte: number) {
   await db.query("DELETE FROM `CARTE` WHERE id_carte = ?", [idCarte]);
+}
+
+
+export async function modifierStatusCarte(idCarte: number, fait: boolean) {
+  await db.query("UPDATE `CARTE` SET fait = ? WHERE id_carte = ?", [fait, idCarte]);
+  
 }

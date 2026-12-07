@@ -180,3 +180,34 @@ export async function supprimer(req: Request, res: Response): Promise<void> {
     res.status(500).json({ erreur: "Impossible de supprimer la carte." });
   }
 }
+
+
+export async function modifierEtat(req: Request, res: Response): Promise<void> {
+  const idCarte = idDepuis(req.params.id);
+  const fait = (req.body || {}).fait; 
+
+  if (idCarte === null) {
+    res.status(400).json({ erreur: "Identifiant de carte invalide." });
+    return;
+  }
+
+  try {
+    const carte = await carteModele.trouverParId(idCarte);
+    if (!carte) {
+      res.status(404).json({ erreur: "Carte introuvable." });
+      return;
+    }
+
+    const refus = await refusModification(carte.id_tableau, idConnecte(req), "Carte introuvable.");
+    if (refus) {
+      res.status(refus.status).json({ erreur: refus.erreur });
+      return;
+    }
+
+    await carteModele.modifierStatusCarte(idCarte, fait);
+   res.json({ id_carte: idCarte, fait });
+  } catch (erreur) {
+    console.error(erreur);
+    res.status(500).json({ erreur: "Impossible de modifier l'état de la carte." });
+  }
+}

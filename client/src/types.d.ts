@@ -12,6 +12,7 @@ interface Carte {
   echeance: string | null;
   position_: number;
   id_colonne: number;
+  fait: boolean;
 }
 
 interface Colonne {

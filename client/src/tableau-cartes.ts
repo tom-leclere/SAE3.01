@@ -65,12 +65,41 @@ async function ajouterCarte(colonne: Colonne, titre: string, bouton: HTMLButtonE
 
 function creerCarte(carte: Carte): HTMLElement {
   const article = creerElement("article", "cursor-pointer rounded-md bg-white px-3 py-2 text-[0.8125rem] shadow-sm hover:shadow-md");
-  article.append(creerElement("p", "break-words font-medium text-stone-900", carte.titre));
-  if (carte.echeance) {
-    article.append(creerElement("p", "mt-1 text-xs text-stone-500", "Échéance : " + formaterDate(carte.echeance)));
-  }
+  const caseFaite = creerElement("input", "mt-0.5 h-4 w-4 shrink-0 accent-teal-700");
+caseFaite.type = "checkbox";
+caseFaite.checked = carte.fait;
+caseFaite.disabled = !peutEditer;
+caseFaite.setAttribute("aria-label", `Marquer « ${carte.titre} » comme faite`);
+caseFaite.addEventListener("click", (evenement) => evenement.stopPropagation());
+
+const titre = creerElement(
+  "p",
+  carte.fait
+    ? "break-words font-medium text-stone-500 line-through"
+    : "break-words font-medium text-stone-900",
+  carte.titre
+);
+article.append(caseFaite, titre);
   article.addEventListener("click", () => ouvrirDialogueCarte(carte));
+  caseFaite.addEventListener("change", () => modifierEtatCarte(carte, caseFaite));
   return article;
+}
+
+async function modifierEtatCarte(carte: Carte, caseFaite: HTMLInputElement): Promise<void> {
+  const etatPrecedent = carte.fait;
+  const fait = caseFaite.checked;
+  caseFaite.disabled = true;
+
+  const reponse = await appeler("PUT", `/cartes/${carte.id_carte}/etat`, { fait });
+  caseFaite.disabled = !peutEditer;
+
+  if (echecRequete(reponse, messageTableau)) {
+    caseFaite.checked = etatPrecedent;
+    return;
+  }
+
+  carte.fait = fait;
+  chargerColonnes();
 }
 
 function ouvrirDialogueCarte(carte: Carte): void {
