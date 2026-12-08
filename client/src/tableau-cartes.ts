@@ -108,6 +108,7 @@ function ouvrirDialogueCarte(carte: Carte): void {
   const champDescription = document.querySelector("#carte-description") as HTMLTextAreaElement;
   const champEcheance = document.querySelector("#carte-echeance") as HTMLInputElement;
   const champColonne = document.querySelector("#carte-colonne") as HTMLSelectElement;
+  const champAssignee = document.querySelector("#carte-assignee") as HTMLSelectElement;
 
   champTitre.value = carte.titre;
   champDescription.value = carte.description || "";
@@ -128,6 +129,23 @@ function ouvrirDialogueCarte(carte: Carte): void {
   (document.querySelector("#bouton-supprimer-carte") as HTMLButtonElement).hidden = !peutEditer;
   messageCarte.hidden = true;
   dialogueCarte.showModal();
+
+  champAssignee.replaceChildren();
+
+  const optionVide = creerElement("option", "", "Non assignée");
+  optionVide.value = "";
+  champAssignee.append(optionVide);
+
+  for (const membre of membresTableau) {
+   const option = creerElement("option", "", `${membre.prenom} ${membre.nom}`);
+   option.value = String(membre.id_utilisateur);
+   option.selected = membre.id_utilisateur === carte.id_utilisateur;
+   champAssignee.append(option);
+  }
+
+  champAssignee.value = carte.id_utilisateur === null ? "" : String(carte.id_utilisateur);
+  champAssignee.disabled = !peutEditer;
+
 }
 
 (document.querySelector("#fermer-carte") as HTMLButtonElement).addEventListener("click", () => dialogueCarte.close());
@@ -138,6 +156,7 @@ formulaireCarte.addEventListener("submit", async (evenement) => {
   if (!carte) {
     return;
   }
+  const champAssignee = document.querySelector("#carte-assignee") as HTMLSelectElement;
   const bouton = document.querySelector("#bouton-enregistrer-carte") as HTMLButtonElement;
   const nouvelleColonne = Number((document.querySelector("#carte-colonne") as HTMLSelectElement).value);
 
@@ -146,6 +165,7 @@ formulaireCarte.addEventListener("submit", async (evenement) => {
     titre: (document.querySelector("#carte-titre") as HTMLInputElement).value,
     description: (document.querySelector("#carte-description") as HTMLTextAreaElement).value,
     echeance: (document.querySelector("#carte-echeance") as HTMLInputElement).value,
+    id_utilisateur: champAssignee.value ? Number(champAssignee.value) : null,
   });
   bouton.disabled = false;
 

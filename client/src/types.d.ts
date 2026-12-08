@@ -13,6 +13,9 @@ interface Carte {
   position_: number;
   id_colonne: number;
   fait: boolean;
+  id_utilisateur: number | null;
+  assigne_prenom: string | null;
+  assigne_nom: string | null;
 }
 
 interface Colonne {

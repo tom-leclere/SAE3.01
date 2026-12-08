@@ -3,6 +3,7 @@ import * as colonneModele from "../modele/colonne.modele.js";
 import * as carteModele from "../modele/carte.modele.js";
 import { texte, idDepuis, idConnecte } from "../utils/requete.js";
 import { refusModification } from "../utils/droits.js";
+import * as participationModele from "../modele/participation.modele.js";
 
 const REGEX_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -77,6 +78,7 @@ export async function creer(req: Request, res: Response): Promise<void> {
   }
 }
 
+
 export async function modifier(req: Request, res: Response): Promise<void> {
   const idCarte = idDepuis(req.params.id);
   if (idCarte === null) {
@@ -97,6 +99,27 @@ export async function modifier(req: Request, res: Response): Promise<void> {
       return;
     }
 
+    const valeurAssignee: unknown = (req.body || {}).id_utilisateur;
+    const idUtilisateur = valeurAssignee === undefined ? carte.id_utilisateur : valeurAssignee;
+
+    if (
+      idUtilisateur !== null &&
+      (typeof idUtilisateur !== "number" ||
+        !Number.isInteger(idUtilisateur) ||
+        idUtilisateur <= 0)
+    ) {
+      res.status(400).json({ erreur: "Identifiant du membre assigné invalide." });
+      return;
+    }
+
+    if (idUtilisateur !== null) {
+      const membre = await participationModele.trouverMembre(carte.id_tableau, idUtilisateur);
+      if (!membre) {
+        res.status(400).json({ erreur: "Le membre choisi n'appartient pas à ce tableau." });
+        return;
+      }
+    }
+
     const erreur = erreurCarte(req.body || {});
     if (erreur) {
       res.status(400).json({ erreur });
@@ -104,10 +127,9 @@ export async function modifier(req: Request, res: Response): Promise<void> {
     }
 
     const donnees = donneesCarte(req.body);
+    await carteModele.modifierCarte({ idCarte, ...donnees, idUtilisateur });
 
-    await carteModele.modifierCarte({ idCarte, ...donnees });
-
-    res.json({ id_carte: idCarte, ...donnees });
+    res.json({ id_carte: idCarte, ...donnees, id_utilisateur: idUtilisateur });
   } catch (erreur) {
     console.error(erreur);
     res.status(500).json({ erreur: "Impossible de modifier la carte." });

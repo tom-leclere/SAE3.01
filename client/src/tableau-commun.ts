@@ -5,6 +5,7 @@ let estCreateur = false;
 let peutEditer = false;
 let colonnes: Colonne[] = [];
 let carteOuverte: Carte | null = null;
+let membresTableau: Membre[] = [];
 
 function afficherNomTableau(nom: string): void {
   document.title = `${nom} · OneBoard`;

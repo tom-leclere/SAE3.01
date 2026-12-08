@@ -7,6 +7,7 @@ async function chargerMembres(): Promise<void> {
   const reponse = await appeler<Membre[]>("GET", `/tableaux/${idTableau}/membres`);
   (document.querySelector("#chargement-membres") as HTMLElement).hidden = true;
   if (!echecRequete(reponse, messageMembres) && reponse.donnees) {
+    membresTableau = reponse.donnees;
     afficherMembres(reponse.donnees);
   }
 }
@@ -80,6 +81,7 @@ async function retirerMembreDesign(membre: Membre, bouton: HTMLButtonElement): P
   if (!window.confirm(`Retirer ${membre.prenom} ${membre.nom} de ce tableau ?`)) {
     return;
   }
+  
 
   bouton.disabled = true;
   const reponse = await appeler(
