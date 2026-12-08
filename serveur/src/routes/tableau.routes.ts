@@ -15,8 +15,12 @@ router.delete("/:id", tableauControleur.supprimer);
 
 router.get("/:id/membres", participationControleur.lister);
 router.post("/:id/membres", participationControleur.inviter);
+router.put("/:id/membres/:idUtilisateur", participationControleur.modifierRole);
+router.delete("/:id/membres/:idUtilisateur", participationControleur.retirer);
 
 router.get("/:id/colonnes", colonneControleur.lister);
 router.post("/:id/colonnes", colonneControleur.creer);
+
+
 
 export default router;

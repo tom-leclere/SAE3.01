@@ -100,3 +100,68 @@ export async function inviter(req: Request, res: Response): Promise<void> {
     res.status(500).json({ erreur: "Impossible d'inviter ce membre." });
   }
 }
+
+export async function modifierRole(req: Request, res: Response): Promise<void> {
+  const idTableau = idDepuis(req.params.id);
+  const idUtilisateur = idDepuis(req.params.idUtilisateur);
+  const role = texte((req.body || {}).role).toUpperCase();
+
+  if (idTableau === null || idUtilisateur === null) {
+    res.status(400).json({ erreur: "Identifiant invalide." });
+    return;
+  }
+  if (!ROLES_MEMBRE.includes(role)) {
+    res.status(400).json({ erreur: "Le rôle doit être LECTEUR ou EDITEUR." });
+    return;
+  }
+
+  try {
+    const refus = await refusCreateur(idTableau, idConnecte(req), "Seul le créateur peut modifier les membres.");
+    if (refus) {
+      res.status(refus.status).json({ erreur: refus.erreur });
+      return;
+    }
+
+    const membre = await participationModele.trouverMembre(idTableau, idUtilisateur);
+    if (!membre) {
+      res.status(404).json({ erreur: "Membre introuvable dans ce tableau." });
+      return;
+    }
+
+    await participationModele.modificationRole({ idTableau, idUtilisateur, role });
+    res.json({ id_utilisateur: idUtilisateur, role_membre: role });
+  } catch (erreur) {
+    console.error(erreur);
+    res.status(500).json({ erreur: "Impossible de modifier le rôle du membre." });
+  }
+}
+
+export async function retirer(req: Request, res: Response): Promise<void> {
+  const idTableau = idDepuis(req.params.id);
+  const idUtilisateur = idDepuis(req.params.idUtilisateur);
+
+  if (idTableau === null || idUtilisateur === null) {
+    res.status(400).json({ erreur: "Identifiant invalide." });
+    return;
+  }
+
+  try {
+    const refus = await refusCreateur(idTableau, idConnecte(req), "Seul le créateur peut retirer un membre.");
+    if (refus) {
+      res.status(refus.status).json({ erreur: refus.erreur });
+      return;
+    }
+
+    const membre = await participationModele.trouverMembre(idTableau, idUtilisateur);
+    if (!membre) {
+      res.status(404).json({ erreur: "Membre introuvable dans ce tableau." });
+      return;
+    }
+
+    await participationModele.retirerMembre({ idTableau, idUtilisateur });
+    res.status(204).end();
+  } catch (erreur) {
+    console.error(erreur);
+    res.status(500).json({ erreur: "Impossible de retirer le membre." });
+  }
+}

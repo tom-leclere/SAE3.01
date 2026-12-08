@@ -29,8 +29,71 @@ function creerLigneMembre(membre: Membre): HTMLLIElement {
     creerElement("p", "text-xs text-stone-500", "Membre depuis le " + formaterDate(membre.date_adhesion))
   );
 
+  if (!estCreateur) {
   ligne.append(infos, badgeRole(membre.role_membre));
   return ligne;
+}
+
+const actions = creerElement("div", "flex items-center gap-2");
+const choixRole = creerElement("select", "rounded-md border border-stone-300 bg-white px-2 py-1 text-sm");
+choixRole.setAttribute("aria-label", `Rôle de ${membre.prenom} ${membre.nom}`);
+
+for (const [valeur, libelle] of [["LECTEUR", "Lecteur"], ["EDITEUR", "Éditeur"]]) {
+  const option = creerElement("option", "", libelle);
+  option.value = valeur;
+  option.selected = membre.role_membre === valeur;
+  choixRole.append(option);
+}
+
+choixRole.addEventListener("change", () => modifierRoleMembreDesign(membre, choixRole));
+
+const boutonRetirer = creerElement("button", "cursor-pointer rounded-md border border-red-200 px-2 py-1 text-sm text-red-700 hover:bg-red-50", "Retirer");
+boutonRetirer.type = "button";
+boutonRetirer.addEventListener("click", () => retirerMembreDesign(membre, boutonRetirer));
+
+actions.append(choixRole, boutonRetirer);
+ligne.append(infos, actions);
+return ligne;
+}
+
+async function modifierRoleMembreDesign(membre: Membre, choixRole: HTMLSelectElement): Promise<void> {
+  const ancienRole = membre.role_membre;
+  choixRole.disabled = true;
+
+  const reponse = await appeler(
+    "PUT",
+    `/tableaux/${idTableau}/membres/${membre.id_utilisateur}`,
+    { role: choixRole.value }
+  );
+
+  if (echecRequete(reponse, messageMembres)) {
+    choixRole.value = ancienRole;
+    choixRole.disabled = false;
+    return;
+  }
+
+  afficherMessage(messageMembres, "Rôle du membre modifié.", "succes");
+  await chargerMembres();
+}
+
+async function retirerMembreDesign(membre: Membre, bouton: HTMLButtonElement): Promise<void> {
+  if (!window.confirm(`Retirer ${membre.prenom} ${membre.nom} de ce tableau ?`)) {
+    return;
+  }
+
+  bouton.disabled = true;
+  const reponse = await appeler(
+    "DELETE",
+    `/tableaux/${idTableau}/membres/${membre.id_utilisateur}`
+  );
+
+  if (echecRequete(reponse, messageMembres)) {
+    bouton.disabled = false;
+    return;
+  }
+
+  afficherMessage(messageMembres, "Membre retiré du tableau.", "succes");
+  await chargerMembres();
 }
 
 formulaireInvitation.addEventListener("submit", async (evenement) => {

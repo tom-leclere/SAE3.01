@@ -45,3 +45,17 @@ export async function ajouterMembre({ idTableau, idUtilisateur, role }: { idTabl
     [idUtilisateur, idTableau, role]
   );
 }
+
+export async function modificationRole({ idTableau, idUtilisateur, role }: { idTableau: number; idUtilisateur: number; role: string }) {
+  await db.query(
+  "UPDATE `PARTICIPER` SET role_membre = ? WHERE id_tableau = ? AND id_utilisateur = ?",
+  [role, idTableau, idUtilisateur]
+);
+}
+
+export async function retirerMembre({ idTableau, idUtilisateur}: { idTableau: number; idUtilisateur: number }) {
+  await db.query(
+    "DELETE FROM `PARTICIPER` WHERE id_tableau = ? AND id_utilisateur = ?",
+    [idTableau, idUtilisateur]
+  );
+}
