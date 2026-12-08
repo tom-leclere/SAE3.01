@@ -80,6 +80,16 @@ const titre = creerElement(
   carte.titre
 );
 article.append(caseFaite, titre);
+
+if (carte.assigne_prenom && carte.assigne_nom) {
+  article.append(
+    creerElement(
+      "p",
+      "mt-1 text-xs text-stone-500",
+      ` ${carte.assigne_prenom} ${carte.assigne_nom}`
+    )
+  );
+}
   article.addEventListener("click", () => ouvrirDialogueCarte(carte));
   caseFaite.addEventListener("change", () => modifierEtatCarte(carte, caseFaite));
   return article;
