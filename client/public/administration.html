@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion des comptes · OneBoard</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+  </head>
+  <body class="bg-stone-100 font-sans text-stone-900">
+    <header class="bg-teal-900 px-4 py-3 text-white">
+      <a href="/menu.html" class="font-semibold">OneBoard</a>
+      <h1 class="mt-2 text-xl font-bold">Gestion des comptes</h1>
+    </header>
+
+    <main class="mx-auto grid max-w-5xl gap-4 px-4 py-6">
+      <p id="message-admin" role="alert" hidden></p>
+      <p id="chargement-utilisateurs">Chargement des comptes…</p>
+
+      <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-stone-200">
+            <tr>
+              <th class="p-3">ID</th>
+              <th class="p-3">Prénom</th>
+              <th class="p-3">Nom</th>
+              <th class="p-3">E-mail</th>
+              <th class="p-3">Rôle</th>
+            </tr>
+          </thead>
+          <tbody id="liste-utilisateurs"></tbody>
+        </table>
+      </div>
+
+      <p id="aucun-utilisateur" hidden>Aucun compte à afficher.</p>
+    </main>
+  </body>
+</html>
