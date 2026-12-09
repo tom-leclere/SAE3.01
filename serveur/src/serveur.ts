@@ -7,7 +7,7 @@ import tableauRoutes from "./routes/tableau.routes.js";
 import colonneRoutes from "./routes/colonne.routes.js";
 import carteRoutes from "./routes/carte.routes.js";
 import verifierConnexionPage from "./middlewares/verifierConnexionPage.js";
-
+import adminRoutes from "./routes/admin.routes.js";
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const dossierPublic = path.resolve(__dirname, "..", "..", "client", "public");
@@ -35,6 +35,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/tableaux", tableauRoutes);
 app.use("/api/colonnes", colonneRoutes);
 app.use("/api/cartes", carteRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.get("/", (req, res) => {
   res.redirect(req.session.idUtilisateur ? "/menu.html" : "/authentification.html");
