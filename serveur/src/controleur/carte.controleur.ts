@@ -3,7 +3,7 @@ import * as colonneModele from "../modele/colonne.modele.js";
 import * as carteModele from "../modele/carte.modele.js";
 import { texte, idDepuis, idConnecte } from "../utils/requete.js";
 import { refusModification } from "../utils/droits.js";
-import * as participationModele from "../modele/participation.modele.js";
+import * as tableauModele from "../modele/tableau.modele.js";
 
 const REGEX_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -112,13 +112,13 @@ export async function modifier(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    if (idUtilisateur !== null) {
-      const membre = await participationModele.trouverMembre(carte.id_tableau, idUtilisateur);
-      if (!membre) {
-        res.status(400).json({ erreur: "Le membre choisi n'appartient pas à ce tableau." });
-        return;
-      }
-    }
+  if (idUtilisateur !== null) {
+  const roleAssigne = await tableauModele.roleSur(carte.id_tableau, idUtilisateur);
+  if (!roleAssigne) {
+    res.status(400).json({ erreur: "Le membre choisi n'appartient pas à ce tableau." });
+    return;
+  }
+}
 
     const erreur = erreurCarte(req.body || {});
     if (erreur) {

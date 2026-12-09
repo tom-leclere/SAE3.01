@@ -30,7 +30,7 @@ function creerLigneMembre(membre: Membre): HTMLLIElement {
     creerElement("p", "text-xs text-stone-500", "Membre depuis le " + formaterDate(membre.date_adhesion))
   );
 
-  if (!estCreateur) {
+  if (!estCreateur || membre.role_membre === "CREATEUR") {
   ligne.append(infos, badgeRole(membre.role_membre));
   return ligne;
 }

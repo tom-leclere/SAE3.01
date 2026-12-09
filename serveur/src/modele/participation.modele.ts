@@ -23,8 +23,14 @@ export async function listerMembres(idTableau: number) {
      FROM \`PARTICIPER\` p
      JOIN \`UTILISATEUR\` u ON u.id_utilisateur = p.id_utilisateur
      WHERE p.id_tableau = ?
-     ORDER BY u.nom, u.prenom`,
-    [idTableau]
+     UNION ALL
+    SELECT u.id_utilisateur, u.email, u.nom, u.prenom,
+        'CREATEUR' AS role_membre, t.date_creation AS date_adhesion
+        FROM \`TABLEAU\` t
+       JOIN \`UTILISATEUR\` u ON u.id_utilisateur = t.id_utilisateur
+       WHERE t.id_tableau = ?
+       ORDER BY nom, prenom`,
+[idTableau, idTableau]
   );
 
   return resultat;
