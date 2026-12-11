@@ -25,6 +25,14 @@ interface Colonne {
   cartes: Carte[];
 }
 
+interface Admin {
+  id_utilisateur: number;
+  prenom: string;
+  nom: string;
+  email: string;
+  role: string;
+}
+
 interface Membre {
   id_utilisateur: number;
   email: string;
