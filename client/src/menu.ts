@@ -2,8 +2,23 @@ const formulaireCreation = document.querySelector("#formulaire-creation") as HTM
 const messageCreation = document.querySelector("#message-creation") as HTMLElement;
 const messageListe = document.querySelector("#message-liste") as HTMLElement;
 const listeTableaux = document.querySelector("#liste-tableaux") as HTMLElement;
+const lienAdministration = document.querySelector("#bouton-administration") as HTMLAnchorElement;
+const messageAdminMenu = document.querySelector("#message-admin-menu") as HTMLElement;
 
 brancherDeconnexion(document.querySelector("#deconnexion") as HTMLButtonElement);
+
+async function afficherBoutonAdministration(): Promise<void>{
+    const reponse = await appeler<Tableau[]>("GET", "/admin/acces");
+
+    if(reponse.status === 403){ 
+      return;
+    }
+    if(echecRequete(reponse , messageAdminMenu)){
+      return;
+    }
+    lienAdministration.hidden = false; 
+}
+afficherBoutonAdministration();
 
 async function chargerTableaux(): Promise<void> {
   const reponse = await appeler<Tableau[]>("GET", "/tableaux");
