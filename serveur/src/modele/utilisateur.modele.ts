@@ -8,6 +8,7 @@ interface LigneUtilisateur extends RowDataPacket {
   nom: string;
   prenom: string;
   role: string;
+  actif : number;
 }
 
 interface LigneUtilisateur4Admin extends RowDataPacket {
@@ -16,6 +17,7 @@ interface LigneUtilisateur4Admin extends RowDataPacket {
   nom: string;
   email: string;
   role: string;
+  actif : number; 
 }
 
 interface RoleUtilisateur extends RowDataPacket {
@@ -39,7 +41,7 @@ export async function creerUtilisateur({ email, motDePasseHash, nom, prenom, rol
 
 export async function listerTous(): Promise<LigneUtilisateur4Admin[]> {
   const [resultat] = await db.query<LigneUtilisateur4Admin[]>(
-    "SELECT id_utilisateur, prenom, nom, email, role FROM `UTILISATEUR` ORDER BY nom, prenom"
+    "SELECT id_utilisateur, prenom, nom, email, role, actif FROM `UTILISATEUR` ORDER BY nom, prenom"
   );
 
   return resultat;
@@ -53,4 +55,26 @@ export async function trouverRoleParId(idUtilisateur: number): Promise<string | 
   );
 
   return resultat[0]?.role ?? null;
+}
+
+export async function modifierCompte({idUtilisateur, prenom, nom, email, actif, motDePasseHash}: {
+  idUtilisateur: number;
+  email: string;
+  nom: string;
+  prenom: string;
+  actif: boolean;
+  motDePasseHash: string | null;
+}):Promise<void> {
+  if (motDePasseHash !== null) {
+    await db.query<ResultSetHeader>(
+      "UPDATE `UTILISATEUR` SET email = ?, nom = ?, prenom = ?, actif = ?, mot_de_passe = ? WHERE id_utilisateur = ?",
+      [email, nom, prenom, actif, motDePasseHash, idUtilisateur]
+    );
+    return;
+  }
+
+  await db.query<ResultSetHeader>(
+    "UPDATE `UTILISATEUR` SET email = ?, nom = ?, prenom = ?, actif = ? WHERE id_utilisateur = ?",
+    [email, nom, prenom, actif, idUtilisateur]
+  );
 }

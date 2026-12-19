@@ -31,6 +31,7 @@ interface Admin {
   nom: string;
   email: string;
   role: string;
+  actif : number;
 }
 
 interface Membre {
