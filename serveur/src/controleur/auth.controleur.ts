@@ -94,7 +94,7 @@ export async function connexion(req: Request, res: Response): Promise<void> {
 
   try {
     const utilisateur = await utilisateurModele.trouverParEmail(email);
-    const motDePasseValide = utilisateur ? await bcrypt.compare(mdp, utilisateur.mot_de_passe) : false;
+    const motDePasseValide = utilisateur && utilisateur.actif === 1 ? await bcrypt.compare(mdp, utilisateur.mot_de_passe) : false;
 
     if (!motDePasseValide) {
       res.status(401).json({ erreur: "Identifiants invalides." });

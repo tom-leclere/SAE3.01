@@ -7,5 +7,6 @@ const router = express.Router();
 router.use(verifierConnexionApi);
 router.get("/utilisateurs", adminControleur.lister);
 router.get("/acces", adminControleur.verifierAcces);
+router.put("/utilisateurs/:id", adminControleur.modifier);
 
 export default router;
