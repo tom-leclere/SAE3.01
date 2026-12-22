@@ -18,6 +18,7 @@ function afficherColonnes(): void {
   for (const colonne of colonnes) {
     zone.append(creerListe(colonne));
   }
+  filtrerCartes((document.querySelector("#recherche-carte") as HTMLInputElement).value);
 }
 
 function creerListe(colonne: Colonne): HTMLElement {

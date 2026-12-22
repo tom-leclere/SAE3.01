@@ -1,6 +1,8 @@
 const dialogueCarte = document.querySelector("#dialogue-carte") as HTMLDialogElement;
 const formulaireCarte = document.querySelector("#formulaire-carte") as HTMLFormElement;
 const messageCarte = document.querySelector("#message-carte") as HTMLElement;
+const champRechercheCarte = document.querySelector("#recherche-carte") as HTMLInputElement;
+const messageAucunResultat = document.querySelector("#aucun-resultat-recherche") as HTMLElement;
 
 function creerZoneCartes(colonne: Colonne): HTMLElement {
   const zone = creerElement("div", "flex min-h-0 flex-col gap-2 overflow-y-auto px-0.5");
@@ -65,6 +67,7 @@ async function ajouterCarte(colonne: Colonne, titre: string, bouton: HTMLButtonE
 
 function creerCarte(carte: Carte): HTMLElement {
   const article = creerElement("article", "cursor-pointer rounded-md bg-white px-3 py-2 text-[0.8125rem] shadow-sm hover:shadow-md");
+  article.dataset.titreRecherche = normaliserRecherche(carte.titre);
   const caseFaite = creerElement("input", "mt-0.5 h-4 w-4 shrink-0 accent-teal-700");
 caseFaite.type = "checkbox";
 caseFaite.checked = carte.fait;
@@ -203,4 +206,29 @@ formulaireCarte.addEventListener("submit", async (evenement) => {
   }
   dialogueCarte.close();
   chargerColonnes();
+});
+
+function normaliserRecherche(texte : string) : string {
+  return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "") .toLocaleLowerCase("fr").trim();
+}
+
+function filtrerCartes(recherche : string): void {
+  const normal = normaliserRecherche(recherche); 
+  const cartes = document.querySelectorAll<HTMLElement>("#zone-colonnes article");
+  let nbVisible = 0;
+
+  for(const carte of cartes){
+    const titre = carte.dataset.titreRecherche || ""; 
+    const correspond = titre.includes(normal);
+      carte.hidden = !correspond; 
+      if(correspond){
+        nbVisible ++; 
+      }
+  }
+
+messageAucunResultat.hidden = normal === ""   || nbVisible > 0; 
+}
+
+champRechercheCarte.addEventListener("input", () => {
+  filtrerCartes(champRechercheCarte.value);
 });
