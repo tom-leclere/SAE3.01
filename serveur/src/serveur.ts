@@ -1,4 +1,5 @@
 import "./config/environnement.js";
+import { mettreAJourBase } from "./config/connexionDb.js";
 import path from "path";
 import express from "express";
 import session from "express-session";
@@ -50,6 +51,14 @@ app.get("/tableau.html", verifierConnexionPage, (req, res) => {
 
 app.use(express.static(dossierPublic));
 
-app.listen(port, () => {
-  console.log(`Serveur en ligne sur le port ${port}`);
+async function demarrer(): Promise<void> {
+  await mettreAJourBase();
+  app.listen(port, () => {
+    console.log(`Serveur en ligne sur le port ${port}`);
+  });
+}
+
+demarrer().catch((erreur) => {
+  console.error("Impossible de mettre à jour la base de données :", erreur);
+  process.exit(1);
 });

@@ -1,4 +1,4 @@
-import mysql from "mysql2/promise";
+import mysql, { RowDataPacket } from "mysql2/promise";
 
 const variablesRequises = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
 const variablesManquantes = variablesRequises.filter((nom) => !process.env[nom]);
@@ -18,5 +18,23 @@ const connexion = mysql.createPool({
   queueLimit: 0,
   connectTimeout: 10000,
 });
+
+export async function mettreAJourBase(): Promise<void> {
+  const [colonnesCarte] = await connexion.query<RowDataPacket[]>(
+    "SHOW COLUMNS FROM `CARTE` LIKE 'fait'"
+  );
+
+  if (colonnesCarte.length === 0) {
+    await connexion.query("ALTER TABLE `CARTE` ADD COLUMN fait INT(1) NOT NULL DEFAULT 0");
+  }
+
+  const [colonnesUtilisateur] = await connexion.query<RowDataPacket[]>(
+    "SHOW COLUMNS FROM `UTILISATEUR` LIKE 'actif'"
+  );
+
+  if (colonnesUtilisateur.length === 0) {
+    await connexion.query("ALTER TABLE `UTILISATEUR` ADD COLUMN actif INT(1) NOT NULL DEFAULT 1");
+  }
+}
 
 export default connexion;

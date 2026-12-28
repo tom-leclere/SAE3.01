@@ -55,6 +55,7 @@ Le script `lancer-site.sh` a été réalisé avec l'aide de l'IA (Claude).
 La base est relationnelle (MySQL avec Docker Compose, MariaDB avec `lancer-site.sh`) : les données sont fortement liées entre elles (tableaux, colonnes, cartes, membres) et le rapport d'analyse en décrit le schéma. Le code utilise `mysql2`, compatible avec les deux.
 
 - `schema.sql` crée les tables `UTILISATEUR`, `TABLEAU`, `PARTICIPER`, `COLONNE`, `CARTE`, `COMMENTAIRE`, `ETIQUETTE` et `CARTE_ETIQUETTE`.
+- Au démarrage, le serveur ajoute les colonnes `CARTE.fait` et `UTILISATEUR.actif` si elles manquent dans une base existante. Les cartes et comptes existants sont conservés, et les démarrages suivants ne modifient pas les valeurs déjà enregistrées. Il n'est pas nécessaire de supprimer le volume de la base.
 - Par rapport au rapport d'analyse, la table `PARTICIPER` contient en plus la colonne `role_membre` (`LECTEUR` ou `EDITEUR`) pour gérer les deux niveaux d'accès demandés par le client. Le créateur d'un tableau est repéré par `TABLEAU.id_utilisateur`.
 - Pour une base créée avec une ancienne version du schéma, exécuter une seule fois `serveur/sql/mise_a_jour_mvp.sql`. Il ajoute l'auto-incrément, les valeurs par défaut des dates, la suppression en cascade et crée la table `PARTICIPER` si elle manque.
 
