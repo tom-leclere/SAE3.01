@@ -4,10 +4,12 @@ Application de gestion de tâches sous forme de tableaux, avec des colonnes et d
 
 Ce dépôt Git a été recréé. Nous avons ensuite tout migré vers GitHub pour pouvoir rendre le projet. L'historique des commits ne commence donc qu'à cette migration.
 
+État du projet au 28 décembre 2026 : ce README décrit la branche `tom` avant la fusion avec `theo`. Les développements de cette dernière sont indiqués séparément dans les limites.
+
 ## Organisation du projet
 
 ```text
-SAE/
+SAE3.01/
 ├── Dockerfile              # Image du site (compile le TypeScript)
 ├── docker-compose.yml      # Site + base MySQL
 ├── lancer-site.sh          # Lancement en une commande (base MariaDB + site)
@@ -15,7 +17,8 @@ SAE/
 ├── client/
 │   ├── public/             # Pages HTML, images et JavaScript compilé du navigateur
 │   └── src/                # Code TypeScript du navigateur
-├── .dockerignore           # Fichiers non copiés dans l'image Docker
+├── Rapport/                # Rapport du PMV
+├── sprint1.pdf             # Bilan du sprint 1
 ├── conception/             # Diagrammes de conception
 ├── ressources/             # Sujet et rapport d'analyse
 └── serveur/
@@ -30,23 +33,40 @@ SAE/
         └── serveur.ts      # Démarrage d'Express
 ```
 
+Les documents de référence sont le [sujet général](ressources/sujet.pdf), le [sujet 13](ressources/sae13-tableau-collaboratif.pdf), le [rapport du PMV](Rapport/RAPPORT_PMV.pdf) et le [bilan du sprint 1](sprint1.pdf).
+
 Le client utilise Tailwind CSS, compilé pendant le build et servi localement par Express depuis `/css/tailwind.css`. Cela évite de dépendre du CDN Tailwind pour afficher les pages.
 
-Le serveur et le client sont écrits en TypeScript. `tsc` les compile en JavaScript : le serveur dans `serveur/dist/` et le client dans `client/public/js/`. Le build génère aussi `client/public/css/tailwind.css` à partir de `serveur/tailwind.css`, en détectant les classes utilisées dans le client.
+Le serveur et le client sont écrits en TypeScript. `tsc` les compile en JavaScript : le serveur dans `serveur/dist/` et le client dans `client/public/js/`. Le build génère aussi `client/public/css/tailwind.css` à partir de `serveur/tailwind.css`, en détectant les classes utilisées dans le client. Le Dockerfile copie uniquement les fichiers nécessaires de `serveur/` et `client/` puis lance le build depuis `serveur/` ; `serveur/.env` est fourni au démarrage, pas copié dans l'image.
 
-Le sujet impose un serveur Node.js/Express exposant une API REST en JSON, et un client web HTML/Tailwind CSS/JS. L'architecture respecte cette contrainte : le client ne parle au serveur que par l'API (`/api/...`).
+Le sujet impose un serveur Node.js/Express exposant une API REST en JSON, et un client web HTML/Tailwind CSS/JS. L'architecture respecte cette contrainte : les échanges de données entre le client et le serveur passent par l'API (`/api/...`).
 
 ## Lancer le projet
 
-Depuis un dossier cloné du projet, lance :
+Deux méthodes de lancement sont disponibles depuis la racine du dépôt. Choisir une seule méthode : elles utilisent des bases et des volumes distincts.
+
+### Docker Compose (MySQL 8.4)
+
+C'est la commande indiquée dans la fiche de mise en service du PMV. Docker et le plugin Compose doivent être installés et démarrés (Docker Desktop sur macOS ou Windows).
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Le site est accessible sur `http://localhost:3000/`. Le volume `bdd-donnees` est géré par Compose. `docker compose down` arrête les conteneurs sans supprimer le volume.
+
+### Script de lancement (MariaDB 11.4)
 
 ```bash
 ./lancer-site.sh
 ```
 
-Sur Debian/Ubuntu, si Docker n'est pas déjà installé, le script l'installe et le démarre automatiquement. Il faut donc des droits administrateur (`root` ou `sudo`) et une connexion Internet au premier lancement pour installer Docker, télécharger les images et installer les dépendances dans l'image. Node.js, npm, MySQL/MariaDB et Tailwind n'ont pas besoin d'être installés sur la machine hôte. Sur macOS ou Windows, Docker Desktop doit être installé et démarré.
+Sur Debian/Ubuntu, si Docker n'est pas déjà installé, le script l'installe et le démarre automatiquement. Il faut donc des droits administrateur (`root` ou `sudo`) et une connexion Internet au premier lancement pour installer Docker, télécharger les images et installer les dépendances dans l'image. Sur macOS ou Windows, Docker Desktop (ou Podman, pris en charge par le lanceur) doit être installé et démarré ; les scripts `.sh` nécessitent Bash (par exemple Git Bash sous Windows).
 
-Le site est ensuite disponible à l'adresse affichée par le script (`http://localhost:3000/` par défaut).
+Le site est ensuite disponible à l'adresse affichée par le script (`http://localhost:3000/` par défaut). Le volume utilisé est `sae-bdd-donnees`. `./lancer-site.sh stop` arrête les conteneurs sans supprimer les données.
+
+Dans les deux cas, Node.js, npm, MySQL/MariaDB et Tailwind n'ont pas besoin d'être installés sur la machine hôte. Pour la démonstration C3, utiliser la méthode et l'adresse de la VM effectivement configurées dans la fiche de mise en service.
 
 Le script `lancer-site.sh` a été réalisé avec l'aide de l'IA (Claude).
 
@@ -54,14 +74,14 @@ Le script `lancer-site.sh` a été réalisé avec l'aide de l'IA (Claude).
 
 La base est relationnelle (MySQL avec Docker Compose, MariaDB avec `lancer-site.sh`) : les données sont fortement liées entre elles (tableaux, colonnes, cartes, membres) et le rapport d'analyse en décrit le schéma. Le code utilise `mysql2`, compatible avec les deux.
 
-- `schema.sql` crée les tables `UTILISATEUR`, `TABLEAU`, `PARTICIPER`, `COLONNE`, `CARTE`, `COMMENTAIRE`, `ETIQUETTE` et `CARTE_ETIQUETTE`.
-- Au démarrage, le serveur ajoute les colonnes `CARTE.fait` et `UTILISATEUR.actif` si elles manquent dans une base existante. Les cartes et comptes existants sont conservés, et les démarrages suivants ne modifient pas les valeurs déjà enregistrées. Il n'est pas nécessaire de supprimer le volume de la base.
+- `serveur/sql/schema.sql` crée les tables `UTILISATEUR`, `TABLEAU`, `PARTICIPER`, `COLONNE`, `CARTE`, `COMMENTAIRE`, `ETIQUETTE` et `CARTE_ETIQUETTE`.
+- Au démarrage, le serveur ajoute les colonnes `CARTE.fait` et `UTILISATEUR.actif` si elles manquent dans une base existante. Les cartes et comptes existants sont conservés (`fait` vaut 0 et `actif` vaut 1 par défaut), et les démarrages suivants ne modifient pas les valeurs déjà enregistrées. Il n'est pas nécessaire de supprimer le volume de la base. Ces colonnes préparent les fonctionnalités de la branche `theo` ; elles ne suffisent pas à les rendre accessibles sur `tom`.
 - Par rapport au rapport d'analyse, la table `PARTICIPER` contient en plus la colonne `role_membre` (`LECTEUR` ou `EDITEUR`) pour gérer les deux niveaux d'accès demandés par le client. Le créateur d'un tableau est repéré par `TABLEAU.id_utilisateur`.
-- Pour une base créée avec une ancienne version du schéma, exécuter une seule fois `serveur/sql/mise_a_jour_mvp.sql`. Il ajoute l'auto-incrément, les valeurs par défaut des dates, la suppression en cascade et crée la table `PARTICIPER` si elle manque.
+- `serveur/sql/mise_a_jour_mvp.sql` sert uniquement à mettre à jour l'ancien schéma d'avant le PMV, après une sauvegarde. Il ajoute l'auto-incrément, les valeurs par défaut des dates, la suppression en cascade et crée la table `PARTICIPER` si elle manque. Il suppose les anciennes contraintes : ne pas le rejouer sur une base créée avec le schéma actuel.
 
 ### Sauvegarde et restauration
 
-Le script `sauvegarder-bdd.sh` utilise les outils SQL déjà présents dans le conteneur. Il sauvegarde la structure et les données de l'application dans un fichier SQL, sans les modifier. La base doit être démarrée.
+Le script `sauvegarder-bdd.sh` utilise les outils SQL déjà présents dans le conteneur. Il sauvegarde la structure et les données de l'application dans un fichier SQL, sans les modifier. La base doit être démarrée. Utiliser le mode correspondant à la méthode de lancement choisie.
 
 Exécuter le script avec l'utilisateur de la VM qui a accès à Docker. Sur Debian, le script utilise `sudo docker` si l'accès à Docker est refusé et que `sudo` est disponible. Lancer le script lui-même sans `sudo` afin que le fichier SQL reste la propriété de l'utilisateur, avec les droits de lecture et d'écriture réservés à celui-ci (`600`). Au besoin, ajouter `sudo` devant les commandes `docker` d'arrêt et de démarrage du site ci-dessous.
 
@@ -111,11 +131,11 @@ docker stop sae-site-run
 
 Si le lanceur utilise Podman, remplacer `docker` par `podman` dans les commandes d'arrêt et de démarrage. En cas d'échec de restauration, laisser le site arrêté et restaurer la sauvegarde de secours créée par le script. Ne pas utiliser `lancer-site.sh reset` ni `docker compose down -v`, car ces commandes suppriment les données du volume.
 
-Pour vérifier le résultat depuis le client distant, créer une carte de test, sauvegarder la base et transférer la sauvegarde sur le poste client. Modifier cette carte, renvoyer la copie sur la VM et la restaurer. Redémarrer le site, se reconnecter et vérifier que la carte est revenue à son état initial. Redémarrer ensuite la VM et vérifier à nouveau l'accès au site et la conservation de la carte. Si nécessaire, relancer le site avec la commande de démarrage habituelle et noter cette action manuelle.
+Pour vérifier le résultat depuis le client distant, créer une carte de test, sauvegarder la base et transférer la sauvegarde sur le poste client. Modifier cette carte, renvoyer la copie sur la VM et la restaurer. Redémarrer le site, se reconnecter et vérifier que la carte est revenue à son état initial. Redémarrer ensuite la VM et vérifier à nouveau l'accès au site et la conservation de la carte. Si nécessaire, relancer le site avec la commande de démarrage habituelle et noter cette action manuelle. Ces vérifications doivent être effectuées sur la VM et le poste distant pour compléter la fiche C3 ; la procédure ci-dessus n'atteste pas encore de leur résultat.
 
 ## API
 
-Toutes les réponses sont au format JSON. Sans session, les routes de l'API répondent `401`. Les erreurs renvoient `{ "erreur": "..." }`.
+Les réponses qui contiennent des données sont au format JSON. Une déconnexion ou une suppression réussie renvoie `204` sans corps. Les routes `/api/auth/...` sont accessibles sans session ; les autres routes listées ci-dessous répondent `401` si l'utilisateur n'est pas connecté. Les erreurs gérées par l'application renvoient `{ "erreur": "..." }`.
 
 | Méthode | Adresse | Rôle |
 | --- | --- | --- |
@@ -141,14 +161,15 @@ Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de
 - Les mots de passe sont enregistrés sous forme de hash `bcrypt`, jamais en clair.
 - Le cookie de session est `HttpOnly` et `SameSite=Lax`, et expire après une heure. En production, il est aussi `Secure` : l'application doit alors être servie en HTTPS.
 - Les requêtes SQL utilisent des paramètres (`?`) pour toutes les données envoyées par l'utilisateur.
-- Les identifiants de la base restent dans `serveur/.env`, qui n'est jamais publié.
+- Les variables de connexion sont fournies par `serveur/.env` ou par la configuration Docker. Le fichier `serveur/.env` est actuellement suivi par Git : il doit contenir seulement des valeurs de développement, comme celles de `docker-compose.yml` et `lancer-site.sh`. Ne pas y mettre de vrais identifiants ni de secret de session de production. Une configuration de déploiement doit utiliser des valeurs distinctes et non publiées ; un secret réel publié doit être remplacé.
 
 ## Limites et suites possibles
 
 - La police Inter est chargée depuis Google Fonts ; sans accès à Internet, le navigateur utilise les polices de remplacement définies par Tailwind.
 - Les sessions sont stockées en mémoire : elles sont perdues au redémarrage du serveur.
-- Les identifiants de la base dans `docker-compose.yml` et `lancer-site.sh` sont des valeurs de développement. Elles ne doivent pas servir telles quelles pour un déploiement réel.
 - La gestion de la concurrence (deux personnes qui modifient la même carte en même temps) n'est pas encore faite, alors que le sujet y accorde une attention particulière.
 - Il n'y a pas encore de route de vérification de l'état du serveur.
-- Fonctionnalités du sujet non réalisées : rôle administrateur et espace d'administration (utilisateurs, étiquettes, tableaux), étiquettes, commentaires, recherche et filtres combinables, assignation des cartes, mises à jour en temps réel. Le rapport prévoit aussi les priorités, les pièces jointes, le glisser-déposer, le renommage des colonnes, la modification et le retrait des membres.
+- Sur `tom`, le créateur peut inviter des membres et les consulter ; il ne peut pas encore modifier leurs droits ou les retirer. L'état des cartes, leur assignation, la recherche et l'espace d'administration ne sont pas accessibles sur cette branche.
+- La branche `theo`, non fusionnée, contient la modification et le retrait des membres, l'assignation et le marquage des cartes, la recherche par titre et une première page d'administration des comptes (liste et modification). Il reste à intégrer et vérifier ces développements ; ils ne constituent pas encore le CRUD administrateur complet.
+- Les commentaires, les étiquettes et les filtres combinables ne sont pas réalisés dans l'interface et l'API sur ces branches. Il reste aussi les mises à jour en temps réel, les priorités, les pièces jointes, le glisser-déposer et le renommage des colonnes. La modification du nom et de la description d'un tableau n'est pas exposée par l'API actuelle.
 - Les tests automatiques ne sont pas encore écrits.
