@@ -6,6 +6,15 @@ import { refusModification } from "../utils/droits.js";
 
 const REGEX_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+function dateValide(date: string): boolean {
+  if (!REGEX_DATE.test(date) || Number(date.slice(0, 4)) < 1000) {
+    return false;
+  }
+
+  const dateConvertie = new Date(date);
+  return !isNaN(dateConvertie.getTime()) && dateConvertie.toISOString().slice(0, 10) === date;
+}
+
 function erreurCarte(corps: { titre?: unknown; description?: unknown; echeance?: unknown }): string | null {
   const titre = texte(corps.titre);
   const description = texte(corps.description);
@@ -17,7 +26,7 @@ function erreurCarte(corps: { titre?: unknown; description?: unknown; echeance?:
   if (description.length > 100) {
     return "La description ne doit pas dépasser 100 caractères.";
   }
-  if (echeance && (!REGEX_DATE.test(echeance) || isNaN(new Date(echeance).getTime()))) {
+  if (echeance && !dateValide(echeance)) {
     return "La date limite est invalide.";
   }
 
