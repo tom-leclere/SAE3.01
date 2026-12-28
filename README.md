@@ -11,6 +11,7 @@ SAE/
 ├── Dockerfile              # Image du site (compile le TypeScript)
 ├── docker-compose.yml      # Site + base MySQL
 ├── lancer-site.sh          # Lancement en une commande (base MariaDB + site)
+├── sauvegarder-bdd.sh       # Sauvegarde et restauration de la base
 ├── client/
 │   ├── public/             # Pages HTML, images et JavaScript compilé du navigateur
 │   └── src/                # Code TypeScript du navigateur
@@ -57,6 +58,60 @@ La base est relationnelle (MySQL avec Docker Compose, MariaDB avec `lancer-site.
 - Par rapport au rapport d'analyse, la table `PARTICIPER` contient en plus la colonne `role_membre` (`LECTEUR` ou `EDITEUR`) pour gérer les deux niveaux d'accès demandés par le client. Le créateur d'un tableau est repéré par `TABLEAU.id_utilisateur`.
 - Pour une base créée avec une ancienne version du schéma, exécuter une seule fois `serveur/sql/mise_a_jour_mvp.sql`. Il ajoute l'auto-incrément, les valeurs par défaut des dates, la suppression en cascade et crée la table `PARTICIPER` si elle manque.
 
+### Sauvegarde et restauration
+
+Le script `sauvegarder-bdd.sh` utilise les outils SQL déjà présents dans le conteneur. Il sauvegarde la structure et les données de l'application dans un fichier SQL, sans les modifier. La base doit être démarrée.
+
+Exécuter le script avec l'utilisateur de la VM qui a accès à Docker. Sur Debian, le script utilise `sudo docker` si l'accès à Docker est refusé et que `sudo` est disponible. Lancer le script lui-même sans `sudo` afin que le fichier SQL reste la propriété de l'utilisateur, avec les droits de lecture et d'écriture réservés à celui-ci (`600`). Au besoin, ajouter `sudo` devant les commandes `docker` d'arrêt et de démarrage du site ci-dessous.
+
+Avec Docker Compose (MySQL) :
+
+```bash
+mkdir -p "$HOME/sae-sauvegardes"
+./sauvegarder-bdd.sh compose sauvegarder "$HOME/sae-sauvegardes/sae.sql"
+```
+
+Avec `lancer-site.sh` (MariaDB), utiliser `lanceur` à la place de `compose` :
+
+```bash
+mkdir -p "$HOME/sae-sauvegardes"
+./sauvegarder-bdd.sh lanceur sauvegarder "$HOME/sae-sauvegardes/sae.sql"
+```
+
+Pour le rendu C3, transférer la sauvegarde hors de la VM. Depuis le poste client, remplacer l'utilisateur et l'adresse de la VM dans cette commande :
+
+```bash
+scp -p utilisateur@adresse_vm:sae-sauvegardes/sae.sql ./sae-test.sql
+```
+
+Après la modification des données de test, renvoyer cette copie sur la VM sous un autre nom :
+
+```bash
+scp -p ./sae-test.sql utilisateur@adresse_vm:sae-sauvegardes/sae-restauration.sql
+```
+
+Le fichier contient les données des utilisateurs, dont les hashes des mots de passe : ne pas le déposer sur Git ni le partager publiquement. Ne pas mélanger les sauvegardes MySQL et MariaDB.
+
+Une restauration remplace les données par celles du fichier SQL. La vérifier d'abord sur une base de test, jamais sur une base utilisée par les autres membres. Arrêter seulement le site pour empêcher les modifications des utilisateurs, en laissant la base en marche. Le script demande `--confirmer` et crée une sauvegarde de secours de la base actuelle à côté du fichier avant de restaurer.
+
+Avec Docker Compose :
+
+```bash
+docker compose stop site
+./sauvegarder-bdd.sh compose restaurer "$HOME/sae-sauvegardes/sae-restauration.sql" --confirmer && docker compose start site
+```
+
+Avec le lanceur :
+
+```bash
+docker stop sae-site-run
+./sauvegarder-bdd.sh lanceur restaurer "$HOME/sae-sauvegardes/sae-restauration.sql" --confirmer && docker start sae-site-run
+```
+
+Si le lanceur utilise Podman, remplacer `docker` par `podman` dans les commandes d'arrêt et de démarrage. En cas d'échec de restauration, laisser le site arrêté et restaurer la sauvegarde de secours créée par le script. Ne pas utiliser `lancer-site.sh reset` ni `docker compose down -v`, car ces commandes suppriment les données du volume.
+
+Pour vérifier le résultat depuis le client distant, créer une carte de test, sauvegarder la base et transférer la sauvegarde sur le poste client. Modifier cette carte, renvoyer la copie sur la VM et la restaurer. Redémarrer le site, se reconnecter et vérifier que la carte est revenue à son état initial. Redémarrer ensuite la VM et vérifier à nouveau l'accès au site et la conservation de la carte. Si nécessaire, relancer le site avec la commande de démarrage habituelle et noter cette action manuelle.
+
 ## API
 
 Toutes les réponses sont au format JSON. Sans session, les routes de l'API répondent `401`. Les erreurs renvoient `{ "erreur": "..." }`.
@@ -93,6 +148,6 @@ Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de
 - Les sessions sont stockées en mémoire : elles sont perdues au redémarrage du serveur.
 - Les identifiants de la base dans `docker-compose.yml` et `lancer-site.sh` sont des valeurs de développement. Elles ne doivent pas servir telles quelles pour un déploiement réel.
 - La gestion de la concurrence (deux personnes qui modifient la même carte en même temps) n'est pas encore faite, alors que le sujet y accorde une attention particulière.
-- Il n'y a pas encore de procédure de sauvegarde et de restauration de la base, ni de route de vérification de l'état du serveur.
+- Il n'y a pas encore de route de vérification de l'état du serveur.
 - Fonctionnalités du sujet non réalisées : rôle administrateur et espace d'administration (utilisateurs, étiquettes, tableaux), étiquettes, commentaires, recherche et filtres combinables, assignation des cartes, mises à jour en temps réel. Le rapport prévoit aussi les priorités, les pièces jointes, le glisser-déposer, le renommage des colonnes, la modification et le retrait des membres.
 - Les tests automatiques ne sont pas encore écrits.
