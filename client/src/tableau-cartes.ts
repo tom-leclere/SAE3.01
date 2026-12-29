@@ -118,14 +118,25 @@ formulaireCarte.addEventListener("submit", async (evenement) => {
     description: (document.querySelector("#carte-description") as HTMLTextAreaElement).value,
     echeance: (document.querySelector("#carte-echeance") as HTMLInputElement).value,
   });
-  bouton.disabled = false;
-
   if (echecRequete(reponse, messageCarte)) {
+    bouton.disabled = false;
     return;
   }
   if (nouvelleColonne !== carte.id_colonne) {
-    await appeler("PUT", `/cartes/${carte.id_carte}/deplacement`, { id_colonne: nouvelleColonne });
+    const deplacement = await appeler("PUT", `/cartes/${carte.id_carte}/deplacement`, { id_colonne: nouvelleColonne });
+    if (!deplacement.ok) {
+      bouton.disabled = false;
+      if (sessionExpiree(deplacement)) {
+        return;
+      }
+      dialogueCarte.close();
+      afficherMessage(messageTableau, "Carte enregistrée, déplacement non confirmé. " + (deplacement.erreur || ""), "erreur");
+      chargerColonnes();
+      return;
+    }
   }
+  bouton.disabled = false;
+  afficherMessage(messageTableau, null, "erreur");
   dialogueCarte.close();
   chargerColonnes();
 });
