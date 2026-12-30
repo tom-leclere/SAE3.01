@@ -51,6 +51,10 @@ export async function creerColonne({ nom, position, idTableau }: { nom: string; 
   return resultat.insertId;
 }
 
+export async function renommerColonne(idColonne: number, nom: string) {
+  await db.query("UPDATE `COLONNE` SET nom = ? WHERE id_colonne = ?", [nom, idColonne]);
+}
+
 export async function supprimerColonne(idColonne: number) {
   await db.query("DELETE FROM `COLONNE` WHERE id_colonne = ?", [idColonne]);
 }

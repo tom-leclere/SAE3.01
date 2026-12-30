@@ -75,6 +75,40 @@ export async function creer(req: Request, res: Response): Promise<void> {
   }
 }
 
+export async function renommer(req: Request, res: Response): Promise<void> {
+  const idColonne = idDepuis(req.params.id);
+  if (idColonne === null || !Number.isSafeInteger(idColonne) || idColonne <= 0) {
+    res.status(400).json({ erreur: "Identifiant de colonne invalide." });
+    return;
+  }
+
+  try {
+    const colonne = await colonneModele.trouverParId(idColonne);
+    if (!colonne) {
+      res.status(404).json({ erreur: "Colonne introuvable." });
+      return;
+    }
+
+    const refus = await refusModification(colonne.id_tableau, idConnecte(req), "Colonne introuvable.");
+    if (refus) {
+      res.status(refus.status).json({ erreur: refus.erreur });
+      return;
+    }
+
+    const nom = nomValide(req.body || {});
+    if (!nom) {
+      res.status(400).json({ erreur: MESSAGE_NOM_INVALIDE });
+      return;
+    }
+
+    await colonneModele.renommerColonne(idColonne, nom);
+    res.json({ id_colonne: idColonne, nom });
+  } catch (erreur) {
+    console.error(erreur);
+    res.status(500).json({ erreur: "Impossible de renommer la colonne." });
+  }
+}
+
 export async function supprimer(req: Request, res: Response): Promise<void> {
   const idColonne = idDepuis(req.params.id);
   if (idColonne === null) {

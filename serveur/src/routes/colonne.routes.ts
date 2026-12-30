@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.use(verifierConnexionApi);
 
+router.put("/:id", colonneControleur.renommer);
 router.delete("/:id", colonneControleur.supprimer);
 router.post("/:id/cartes", carteControleur.creer);
 
