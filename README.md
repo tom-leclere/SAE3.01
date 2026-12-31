@@ -153,6 +153,11 @@ Les réponses qui contiennent des données sont au format JSON. Une déconnexion
 | POST | `/api/colonnes/:id/cartes` | Créer une carte (`titre`, `description`, `echeance` au format `AAAA-MM-JJ`) |
 | PUT, DELETE | `/api/cartes/:id` | Modifier ou supprimer une carte |
 | GET, POST | `/api/cartes/:id/commentaires` | Consulter ou ajouter des commentaires (`contenu`, 500 caractères maximum) |
+| GET | `/api/etiquettes` | Consulter le catalogue |
+| POST | `/api/etiquettes` | Créer une étiquette (administrateur, `nom`, `couleur` facultative au format `#RRGGBB`) |
+| PUT, DELETE | `/api/etiquettes/:id` | Modifier ou supprimer une étiquette (administrateur) |
+| GET, POST | `/api/cartes/:id/etiquettes` | Consulter ou ajouter une étiquette (`id_etiquette`) à une carte |
+| DELETE | `/api/cartes/:id/etiquettes/:idEtiquette` | Retirer une étiquette d'une carte |
 | PUT | `/api/cartes/:id/deplacement` | Déplacer une carte à la fin d'une autre colonne (`id_colonne`) |
 
 Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de le modifier. Une personne sans accès reçoit `404`.
@@ -172,5 +177,5 @@ Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de
 - Il n'y a pas encore de route de vérification de l'état du serveur.
 - Sur `tom`, le créateur peut inviter des membres et les consulter ; il ne peut pas encore modifier leurs droits ou les retirer. L'état des cartes, leur assignation, la recherche et l'espace d'administration ne sont pas accessibles sur cette branche.
 - La branche `theo`, non fusionnée, contient la modification et le retrait des membres, l'assignation et le marquage des cartes, la recherche par titre et une première page d'administration des comptes (liste et modification). Il reste à intégrer et vérifier ces développements ; ils ne constituent pas encore le CRUD administrateur complet.
-- Les commentaires sont disponibles dans les détails des cartes sur `tom` : les lecteurs peuvent les consulter, les éditeurs et le créateur peuvent en ajouter. Les étiquettes et les filtres combinables ne sont pas réalisés dans l'interface et l'API sur ces branches. Il reste aussi les mises à jour en temps réel, les priorités, les pièces jointes et le glisser-déposer. La modification du nom et de la description d'un tableau n'est pas exposée par l'API actuelle.
+- Les commentaires sont disponibles dans les détails des cartes sur `tom` : les lecteurs peuvent les consulter, les éditeurs et le créateur peuvent en ajouter. L'API des étiquettes est disponible sur `tom` (catalogue administrateur et association aux cartes) ; leur interface et les filtres combinables restent à réaliser. Il reste aussi les mises à jour en temps réel, les priorités, les pièces jointes et le glisser-déposer. La modification du nom et de la description d'un tableau n'est pas exposée par l'API actuelle.
 - Les tests automatiques ne sont pas encore écrits.

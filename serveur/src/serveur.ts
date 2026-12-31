@@ -5,6 +5,7 @@ import express from "express";
 import session from "express-session";
 import authRoutes from "./routes/auth.routes.js";
 import tableauRoutes from "./routes/tableau.routes.js";
+import etiquetteRoutes from "./routes/etiquette.routes.js";
 import colonneRoutes from "./routes/colonne.routes.js";
 import carteRoutes from "./routes/carte.routes.js";
 import verifierConnexionPage from "./middlewares/verifierConnexionPage.js";
@@ -34,6 +35,7 @@ app.use(session({
 
 app.use("/api/auth", authRoutes);
 app.use("/api/tableaux", tableauRoutes);
+app.use("/api/etiquettes", etiquetteRoutes);
 app.use("/api/colonnes", colonneRoutes);
 app.use("/api/cartes", carteRoutes);
 
