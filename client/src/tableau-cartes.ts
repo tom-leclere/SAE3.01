@@ -98,6 +98,7 @@ function ouvrirDialogueCarte(carte: Carte): void {
   (document.querySelector("#bouton-enregistrer-carte") as HTMLButtonElement).hidden = !peutEditer;
   (document.querySelector("#bouton-supprimer-carte") as HTMLButtonElement).hidden = !peutEditer;
   ouvrirCommentaires(carte);
+  ouvrirEtiquettes(carte);
   messageCarte.hidden = true;
   dialogueCarte.showModal();
 }
