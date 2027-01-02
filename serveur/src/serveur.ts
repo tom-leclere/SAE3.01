@@ -8,6 +8,7 @@ import tableauRoutes from "./routes/tableau.routes.js";
 import etiquetteRoutes from "./routes/etiquette.routes.js";
 import colonneRoutes from "./routes/colonne.routes.js";
 import carteRoutes from "./routes/carte.routes.js";
+import verifierAdministration from "./middlewares/verifierAdministration.js";
 import verifierConnexionPage from "./middlewares/verifierConnexionPage.js";
 
 const app = express();
@@ -49,6 +50,10 @@ app.get("/menu.html", verifierConnexionPage, (req, res) => {
 
 app.get("/tableau.html", verifierConnexionPage, (req, res) => {
   res.sendFile(path.join(dossierPublic, "tableau.html"));
+});
+
+app.get("/etiquettes.html", verifierConnexionPage, verifierAdministration, (req, res) => {
+  res.sendFile(path.join(dossierPublic, "etiquettes.html"));
 });
 
 app.use(express.static(dossierPublic));

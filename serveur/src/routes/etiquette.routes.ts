@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.use(verifierConnexionApi);
 router.get("/", etiquetteControleur.lister);
+router.get("/acces", verifierAdministration, (_req, res) => { res.status(204).end(); });
 router.post("/", verifierAdministration, etiquetteControleur.creer);
 router.put("/:id", verifierAdministration, etiquetteControleur.modifier);
 router.delete("/:id", verifierAdministration, etiquetteControleur.supprimer);

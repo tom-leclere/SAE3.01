@@ -65,3 +65,12 @@ formulaireCreation.addEventListener("submit", async (evenement) => {
 });
 
 chargerTableaux();
+
+async function afficherCatalogueAdministration(): Promise<void> {
+  const reponse = await appeler("GET", "/etiquettes/acces");
+  if (reponse.ok) {
+    (document.querySelector("#section-catalogue") as HTMLElement).hidden = false;
+  }
+}
+
+afficherCatalogueAdministration();
