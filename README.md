@@ -148,6 +148,7 @@ Les réponses qui contiennent des données sont au format JSON. Une déconnexion
 | GET | `/api/tableaux/:id/membres` | Lister les membres |
 | POST | `/api/tableaux/:id/membres` | Inviter un membre (`email`, `role` : `LECTEUR` ou `EDITEUR`) |
 | GET | `/api/tableaux/:id/colonnes` | Lister les colonnes avec leurs cartes |
+| GET | `/api/tableaux/:id/recherche` | Chercher les identifiants de cartes par critères combinables |
 | POST | `/api/tableaux/:id/colonnes` | Créer une colonne (`nom`) |
 | PUT, DELETE | `/api/colonnes/:id` | Renommer (`nom`, 50 caractères maximum) ou supprimer une colonne |
 | POST | `/api/colonnes/:id/cartes` | Créer une carte (`titre`, `description`, `echeance` au format `AAAA-MM-JJ`) |
@@ -162,6 +163,8 @@ Les réponses qui contiennent des données sont au format JSON. Une déconnexion
 | PUT | `/api/cartes/:id/deplacement` | Déplacer une carte à la fin d'une autre colonne (`id_colonne`) |
 
 Dans les détails d'une carte, les membres peuvent consulter ses étiquettes et leurs couleurs. Le créateur et les éditeurs peuvent associer ou retirer une étiquette du catalogue, indépendamment de l'enregistrement du titre ou de la description. Les administrateurs accèdent au catalogue depuis « Mes tableaux » pour créer, modifier ou supprimer les étiquettes.
+
+La recherche accepte les paramètres facultatifs `mot` (titre ou description, insensible à la casse et aux accents), `etiquette`, `membre` (identifiant ou `aucun`), `colonne` et `echeance` (date exacte au format AAAA-MM-JJ). Les critères renseignés sont combinés par ET. Seuls les membres du tableau peuvent rechercher ses cartes ; l’API renvoie leurs identifiants, sans modifier les données.
 
 Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de le modifier. Une personne sans accès reçoit `404`.
 
@@ -178,7 +181,7 @@ Les lecteurs peuvent consulter un tableau mais reçoivent `403` s'ils tentent de
 - Les sessions sont stockées en mémoire : elles sont perdues au redémarrage du serveur.
 - La gestion de la concurrence (deux personnes qui modifient la même carte en même temps) n'est pas encore faite, alors que le sujet y accorde une attention particulière.
 - Il n'y a pas encore de route de vérification de l'état du serveur.
-- Sur `tom`, le créateur peut inviter des membres et les consulter ; il ne peut pas encore modifier leurs droits ou les retirer. L'état des cartes, leur assignation, la recherche et l'espace d'administration ne sont pas accessibles sur cette branche.
+- Sur `tom`, le créateur peut inviter des membres et les consulter ; il ne peut pas encore modifier leurs droits ou les retirer. L'état des cartes, leur assignation et l'administration des comptes ne sont pas accessibles sur cette branche. L'API de recherche est disponible ; l'interface reste à compléter.
 - La branche `theo`, non fusionnée, contient la modification et le retrait des membres, l'assignation et le marquage des cartes, la recherche par titre et une première page d'administration des comptes (liste et modification). Il reste à intégrer et vérifier ces développements ; ils ne constituent pas encore le CRUD administrateur complet.
-- Les commentaires sont disponibles dans les détails des cartes sur `tom` : les lecteurs peuvent les consulter, les éditeurs et le créateur peuvent en ajouter. L'API des étiquettes est disponible sur `tom` (catalogue administrateur et association aux cartes) ; l'association aux cartes est disponible dans les détails. Le catalogue est accessible aux administrateurs ; les filtres combinables restent à réaliser. Il reste aussi les mises à jour en temps réel, les priorités, les pièces jointes et le glisser-déposer. La modification du nom et de la description d'un tableau n'est pas exposée par l'API actuelle.
+- Les commentaires sont disponibles dans les détails des cartes sur `tom` : les lecteurs peuvent les consulter, les éditeurs et le créateur peuvent en ajouter. L'API des étiquettes est disponible sur `tom` (catalogue administrateur et association aux cartes) ; l'association aux cartes est disponible dans les détails. Le catalogue est accessible aux administrateurs ; l'interface des filtres combinables reste à réaliser. Il reste aussi les mises à jour en temps réel, les priorités, les pièces jointes et le glisser-déposer. La modification du nom et de la description d'un tableau n'est pas exposée par l'API actuelle.
 - Les tests automatiques ne sont pas encore écrits.
